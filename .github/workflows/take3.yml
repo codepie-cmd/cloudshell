@@ -1,0 +1,32 @@
+name: Build 32-bit Android/ARM Binary
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+
+      - name: Build for Android (32-bit ARM)
+        env:
+          CGO_ENABLED: 0
+          GOOS: android    # <--- The critical fix
+          GOARCH: arm
+          GOARM: 7
+        run: |
+          go build -o cloudshell-android-armv7 .
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudshell-android-armv7
+          path: cloudshell-android-armv7
+          if-no-files-found: error
