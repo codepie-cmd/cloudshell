@@ -15,13 +15,25 @@ jobs:
         with:
           go-version: 'stable'
 
+      - name: Setup Android NDK
+        id: setup-ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r26d
+          add-to-path: false
+
       - name: Build for Android (32-bit ARM)
         env:
-          CGO_ENABLED: 0
-          GOOS: android    # <--- The critical fix
+          CGO_ENABLED: 1
+          GOOS: android
           GOARCH: arm
           GOARM: 7
+          ANDROID_API: 21
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
         run: |
+          TOOLCHAIN_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CC="$TOOLCHAIN_BIN/armv7a-linux-androideabi${ANDROID_API}-clang"
+          echo "Using CC=$CC"
           go build -o cloudshell-android-armv7 .
 
       - name: Upload Artifact
