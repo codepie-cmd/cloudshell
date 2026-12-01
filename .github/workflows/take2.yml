@@ -1,0 +1,34 @@
+name: Build 32-bit ARM Binary
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+
+      - name: Build for 32-bit ARM
+        env:
+          CGO_ENABLED: 0
+          GOOS: linux
+          GOARCH: arm
+          GOARM: 7
+        run: |
+          go build -o cloudshell-linux-armv7 .
+          echo "--- Listing files in workspace ---"
+          ls -la
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudshell-linux-armv7
+          path: cloudshell-linux-armv7
+          if-no-files-found: error # This will make the step fail loudly if the file is missing
